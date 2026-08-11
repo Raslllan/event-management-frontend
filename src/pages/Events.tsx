@@ -70,7 +70,6 @@ export default function Events() {
     );
   }
 
-  // ✅ التحقق من صلاحية الأدمن
   const isAdmin = user?.role === 'ADMIN';
 
   return (
@@ -83,13 +82,11 @@ export default function Events() {
           </p>
         </div>
 
-        {/* ✅ تم وضع زر الأدمن هنا مع زر الصفحة */}
         <div className="flex items-center gap-4">
           {isAdmin && (
             <Button 
               className="bg-[#D4AF37] text-black hover:bg-[#B8912A] px-4 py-2 rounded-lg font-semibold"
               onClick={() => {
-                // يمكنك هنا فتح النافذة المنبثقة أو التوجيه لصفحة إنشاء الفعالية
                 alert("Create Event functionality goes here!");
               }}
             >

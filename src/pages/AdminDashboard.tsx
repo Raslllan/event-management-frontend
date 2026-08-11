@@ -27,7 +27,6 @@ export default function AdminDashboard() {
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-2xl font-bold">Admin Dashboard</h1>
         
-        {/* الزر الذهبي */}
         <Button 
           className="bg-[#D4AF37] text-black hover:bg-[#B8912A] px-6 py-2 rounded-lg font-semibold" 
           onClick={() => setShowCreateModal(true)}
@@ -36,7 +35,6 @@ export default function AdminDashboard() {
         </Button>
       </div>
 
-      {/* الجدول الفارغ حالياً (للتجربة) */}
       <div className="bg-white rounded shadow overflow-hidden mt-6">
         <Table>
           <TableHeader className="bg-gray-50">
@@ -49,7 +47,6 @@ export default function AdminDashboard() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {/* بيانات فارغة حالياً */}
             <TableRow>
               <TableCell colSpan={5} className="text-center text-gray-500 py-8">
                 No events available. Create one above!
