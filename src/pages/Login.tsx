@@ -6,11 +6,7 @@ import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import toast from 'react-hot-toast';
 
-/**
- * Static preview of what's happening on the platform.
- * If you ever expose a public "upcoming events" endpoint, swap this for
- * api.events.getUpcoming({ limit: 3 }) — the markup below already fits the shape.
- */
+
 const upcoming = [
   {
     time: '09:30',
