@@ -23,6 +23,7 @@ export interface Event {
   registrationCount?: number;
   image?: string;
   location?: string;
+  room?: string;
   organizer?: string;
   status?: 'UPCOMING' | 'PAST' | 'FULL';
   attendees?: Attendee[];

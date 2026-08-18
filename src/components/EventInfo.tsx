@@ -32,9 +32,9 @@ export default function EventInfo({ event }: EventInfoProps) {
         </div>
 
         <div className="rounded-lg bg-gray-100 p-4">
-          📍 Location
+          📍 Room / Location
           <br />
-          <b>{event.location || 'Online'}</b>
+          <b>{(event as any).room || event.location || 'Not specified'}</b>
         </div>
 
         <div className="rounded-lg bg-gray-100 p-4">

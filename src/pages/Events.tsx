@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { useAuthStore } from '../store/authStore';
-import { Button } from "../components/ui/button";
 
 interface Event {
   id: number;
@@ -12,8 +11,9 @@ interface Event {
   event_type: string;
   max_attendees: number;
   registrationCount?: number;
-  image?: string; 
+  image?: string;
   location?: string;
+  room?: string;
   organizer?: string;
 }
 
@@ -26,12 +26,17 @@ export default function Events() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [type, setType] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
   const canGoBack = page > 1;
   const canGoForward = page < totalPages;
-  const hasFilters = useMemo(() => Boolean(search.trim() || type), [search, type]);
+  const hasFilters = useMemo(
+    () => Boolean(search.trim() || type || dateFrom || dateTo),
+    [search, type, dateFrom, dateTo]
+  );
 
   useEffect(() => {
     if (!token) {
@@ -42,7 +47,14 @@ export default function Events() {
     const fetchEvents = async () => {
       setLoading(true);
       try {
-        const res = await api.events.getUpcoming({ search, type, page, limit: 9 });
+        const res = await api.events.getUpcoming({
+          search,
+          type,
+          page,
+          limit: 9,
+          dateFrom: dateFrom || undefined,
+          dateTo: dateTo || undefined,
+        });
         setEvents(res.items);
         setTotalPages(res.totalPages || 1);
       } catch (err: any) {
@@ -54,11 +66,13 @@ export default function Events() {
     };
 
     fetchEvents();
-  }, [navigate, page, search, token, type]);
+  }, [navigate, page, search, token, type, dateFrom, dateTo]);
 
   const clearFilters = () => {
     setSearch('');
     setType('');
+    setDateFrom('');
+    setDateTo('');
     setPage(1);
   };
 
@@ -84,14 +98,12 @@ export default function Events() {
 
         <div className="flex items-center gap-4">
           {isAdmin && (
-            <Button 
-              className="bg-[#D4AF37] text-black hover:bg-[#B8912A] px-4 py-2 rounded-lg font-semibold"
-              onClick={() => {
-                alert("Create Event functionality goes here!");
-              }}
+            <Link
+              to="/admin/dashboard"
+              className="rounded-lg bg-[#D4AF37] px-4 py-2 font-semibold text-black hover:bg-[#B8912A]"
             >
-              + Create Event
-            </Button>
+              Admin Dashboard
+            </Link>
           )}
 
           <div className="rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-gray-600 shadow-sm">
@@ -101,11 +113,9 @@ export default function Events() {
         </div>
       </section>
 
-      <section className="mb-6 grid gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm md:grid-cols-[1fr_220px_auto]">
-        <label className="relative block">
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">
-            Search
-          </span>
+      <section className="mb-6 grid gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm md:grid-cols-[1fr_180px_160px_160px_auto]">
+        <label className="block text-xs">
+          <span className="mb-1 block text-gray-400">Search</span>
           <input
             value={search}
             onChange={(e) => {
@@ -113,35 +123,71 @@ export default function Events() {
               setPage(1);
             }}
             aria-label="Search events"
-            className="h-11 w-full rounded-lg border border-gray-300 bg-white pl-16 pr-3 text-sm text-gray-950 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-950 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           />
         </label>
 
-        <select
-          value={type}
-          onChange={(e) => {
-            setType(e.target.value);
-            setPage(1);
-          }}
-          aria-label="Filter by event type"
-          className="h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-950 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-        >
-          <option value="">All types</option>
-          {EVENT_TYPES.map((eventType) => (
-            <option key={eventType} value={eventType}>
-              {eventType}
-            </option>
-          ))}
-        </select>
+        <label className="block text-xs">
+          <span className="mb-1 block text-gray-400">Type</span>
+          <select
+            value={type}
+            onChange={(e) => {
+              setType(e.target.value);
+              setPage(1);
+            }}
+            aria-label="Filter by event type"
+            className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-950 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          >
+            <option value="">All types</option>
+            {EVENT_TYPES.map((eventType) => (
+              <option key={eventType} value={eventType}>
+                {eventType}
+              </option>
+            ))}
+          </select>
+        </label>
 
-        <button
-          type="button"
-          onClick={clearFilters}
-          disabled={!hasFilters}
-          className="h-11 rounded-lg border border-gray-300 px-4 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          Clear
-        </button>
+        {/* Date RANGE filter — two inputs on purpose: shows events between
+            "From" and "To" (inclusive). Leave either blank for open-ended. */}
+        <label className="block text-xs">
+          <span className="mb-1 block text-gray-400">From</span>
+          <input
+            type="date"
+            value={dateFrom}
+            onChange={(e) => {
+              setDateFrom(e.target.value);
+              setPage(1);
+            }}
+            aria-label="From date"
+            className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-950 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          />
+        </label>
+
+        <label className="block text-xs">
+          <span className="mb-1 block text-gray-400">To</span>
+          <input
+            type="date"
+            value={dateTo}
+            onChange={(e) => {
+              setDateTo(e.target.value);
+              setPage(1);
+            }}
+            aria-label="To date"
+            className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-950 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          />
+        </label>
+
+        <label className="block text-xs">
+          <span className="mb-1 block text-transparent select-none">Clear</span>
+          <button
+            type="button"
+            onClick={clearFilters}
+            disabled={!hasFilters}
+            className="h-11 w-full rounded-lg border border-gray-300 px-4 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Clear
+          </button>
+        </label>
       </section>
 
       {loading ? (
@@ -215,10 +261,10 @@ export default function Events() {
                   </p>
 
                   <div className="mt-4 space-y-2 text-sm text-gray-600">
-                    {event.location && (
+                    {(event.room || event.location) && (
                       <div className="flex gap-2">
                         📍
-                        <span>{event.location}</span>
+                        <span>{event.room || event.location}</span>
                       </div>
                     )}
                     {event.organizer && (
