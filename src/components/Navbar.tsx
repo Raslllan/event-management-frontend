@@ -47,12 +47,20 @@ export default function Navbar() {
               )}
 
               {user?.role === 'ADMIN' && (
-                <Link
-                  to="/admin/dashboard"
-                  className="transition hover:text-violet-200"
-                >
-                  Admin
-                </Link>
+                <>
+                  <Link
+                    to="/admin/dashboard"
+                    className="transition hover:text-violet-200"
+                  >
+                    Admin
+                  </Link>
+                  <Link
+                    to="/admin/registrations"
+                    className="transition hover:text-violet-200"
+                  >
+                    All Registrations
+                  </Link>
+                </>
               )}
 
               <span className="text-sm text-violet-100">

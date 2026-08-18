@@ -9,6 +9,7 @@ import EventDetails from './pages/EventDetails';
 import MyRegistrations from './pages/MyRegistrations';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminAttendees from './pages/AdminAttendees';
+import AdminAllRegistrations from './pages/AdminAllRegistrations';
 
 function App() {
   return (
@@ -41,13 +42,22 @@ function App() {
             } 
           />
           
-          <Route 
-            path="/admin/events/:id/attendees" 
+          <Route
+            path="/admin/events/:id/attendees"
             element={
               <ProtectedRoute allowedRoles={['ADMIN']}>
                 <AdminAttendees />
               </ProtectedRoute>
-            } 
+            }
+          />
+
+          <Route
+            path="/admin/registrations"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <AdminAllRegistrations />
+              </ProtectedRoute>
+            }
           />
         </Routes>
       </div>
