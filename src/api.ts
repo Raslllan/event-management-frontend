@@ -55,7 +55,25 @@ interface PaginatedResponse<T> {
   prevPage: number | null;
 }
 
-const API_BASE = 'https://events-management-api-847aeb3c849e.hosted.ghaymah.systems';
+// GET /registrations/event/{eventId} returns the array under "attendees",
+// not "items" like every other paginated endpoint — the API is inconsistent
+// here, so it needs its own type instead of reusing PaginatedResponse.
+interface AttendeesResponse<T> {
+  message: string;
+  attendees: T[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  hasNext: boolean;
+  hasPrev: boolean;
+  nextPage: number | null;
+  prevPage: number | null;
+}
+
+// Configurable via .env: VITE_API_URL=https://your-api-host
+const API_BASE =
+  import.meta.env.VITE_API_URL || 'https://events-management-api-847aeb3c849e.hosted.ghaymah.systems';
 
 async function fetchClient<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const token = useAuthStore.getState().token;
@@ -75,7 +93,10 @@ async function fetchClient<T>(endpoint: string, options: RequestInit = {}): Prom
 export const api = {
   auth: {
     login: (data: { email: string; password: string }) =>
-      fetchClient<{ message: string; access_token: string; user: User }>('/auth/login', {
+      // NOTE: the API only returns { message, access_token } here — no user
+      // object. The frontend decodes the JWT itself (see src/lib/jwt.ts) to
+      // recover id/email/role, since there's no /auth/me endpoint either.
+      fetchClient<{ message: string; access_token: string }>('/auth/login', {
         method: 'POST',
         body: JSON.stringify(data),
       }),
@@ -163,7 +184,7 @@ export const api = {
         method: 'PATCH',
       }),
     getAttendees: (eventId: number, params?: { page?: number; limit?: number }) =>
-      fetchClient<PaginatedResponse<Registration>>(
+      fetchClient<AttendeesResponse<Registration>>(
         `/registrations/event/${eventId}?${new URLSearchParams(params as any)}`
       ),
   },

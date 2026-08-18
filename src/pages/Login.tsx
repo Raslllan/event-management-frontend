@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { api } from '../api';
+import { decodeJwt } from '../lib/jwt';
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import toast from 'react-hot-toast';
@@ -57,16 +58,20 @@ export default function Login() {
       }
 
       const token = res.access_token;
-      const user = res.user || { email };
 
-      const userRole = user.role === 'ADMIN' ? 'ADMIN' : 'USER';
+      
+      const payload = decodeJwt(token);
+      console.log('[login] decoded JWT payload:', payload);
+
+      const rawRole = payload?.role ?? payload?.user?.role;
+      const userRole = String(rawRole ?? '').toUpperCase() === 'ADMIN' ? 'ADMIN' : 'USER';
 
       login(
         {
-          id: user.id,
-          email: user.email,
-          firstName: user.firstName,
-          lastName: user.lastName,
+          id: payload?.id ?? payload?.sub ?? payload?.userId,
+          email: payload?.email ?? email,
+          firstName: payload?.firstName ?? payload?.first_name,
+          lastName: payload?.lastName ?? payload?.last_name,
           role: userRole,
         },
         token
@@ -96,7 +101,6 @@ export default function Login() {
     <div className="au">
       <style>{styles}</style>
 
-      {/* ---------------------------------------------------------------- form */}
       <section className="au-panel">
         <div className="au-form-wrap">
           <Link to="/" className="au-brand">
@@ -195,7 +199,6 @@ export default function Login() {
         </div>
       </section>
 
-      {/* --------------------------------------------------------------- board */}
       <aside className="au-board" aria-label="Upcoming events at Digit Center">
         <div className="au-board-inner">
           <span className="au-eyebrow">Departures board</span>

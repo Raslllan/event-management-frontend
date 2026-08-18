@@ -13,7 +13,8 @@ export default function ProtectedRoute({ children, allowedRoles }: ProtectedRout
     return <Navigate to="/login" replace />;
   }
 
-  if (allowedRoles && user && !allowedRoles.includes(user.role)) {
+  
+  if (allowedRoles && (!user || !allowedRoles.includes(user.role as any))) {
     return <Navigate to="/events" replace />;
   }
 

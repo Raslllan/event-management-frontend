@@ -3,6 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { api } from '../api';
 
+
+const MAX_DATE_OF_BIRTH = '2000-12-31';
+const MIN_DATE_OF_BIRTH = '1900-01-01';
+
 export default function Register() {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -19,7 +23,13 @@ export default function Register() {
     e.preventDefault();
     setError('');
 
+    if (dateOfBirth && dateOfBirth > MAX_DATE_OF_BIRTH) {
+      setError('Date of birth must be on or before December 31, 2000.');
+      return;
+    }
+
     try {
+      
       const { user } = await api.auth.register({
         firstName,
         lastName,
@@ -28,14 +38,23 @@ export default function Register() {
         dateOfBirth,
         gender,
       });
+      const rawUser = user as any;
 
       const loginRes = await api.auth.login({
         email,
         password,
       });
 
+      const userRole = String(rawUser?.role ?? '').toUpperCase() === 'ADMIN' ? 'ADMIN' : 'USER';
+
       login(
-        { ...user, id: Number(user.id) },
+        {
+          id: Number(rawUser.id),
+          email: rawUser.email,
+          firstName: rawUser.firstName ?? rawUser.first_name,
+          lastName: rawUser.lastName ?? rawUser.last_name,
+          role: userRole,
+        },
         loginRes.access_token
       );
 
@@ -144,6 +163,8 @@ export default function Register() {
                   type="date"
                   value={dateOfBirth}
                   onChange={(e)=>setDateOfBirth(e.target.value)}
+                  min={MIN_DATE_OF_BIRTH}
+                  max={MAX_DATE_OF_BIRTH}
                   className="h-12 w-full rounded-xl border border-gray-300 px-4 text-sm outline-none focus:border-[#5f2eea] focus:ring-4 focus:ring-[#5f2eea]/10"
                   required
                 />
