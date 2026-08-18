@@ -13,7 +13,10 @@ interface RegistrationFormProps {
   onSubmit: (data: RegistrationFormData) => void;
   submitting: boolean;
   success: boolean;
-  user: any; 
+  user: any;
+  /** Registration must be disabled for past or fully-booked events. */
+  disabled?: boolean;
+  disabledReason?: string;
 }
 
 export default function RegistrationForm({
@@ -24,12 +27,25 @@ export default function RegistrationForm({
   submitting,
   success,
   user,
+  disabled = false,
+  disabledReason,
 }: RegistrationFormProps) {
 
   if (!user) {
     return (
       <div className="mt-5 rounded bg-gray-100 p-3 text-center">
         Please <a href="/login" className="text-blue-500 underline">login</a> to register.
+      </div>
+    );
+  }
+
+  if (disabled) {
+    return (
+      <div className="mt-6 border-t pt-5">
+        <h2 className="mb-2 text-xl font-semibold">Register for this event</h2>
+        <div className="rounded bg-gray-100 p-3 text-center text-gray-500">
+          {disabledReason || 'Registration is closed for this event.'}
+        </div>
       </div>
     );
   }
@@ -62,6 +78,9 @@ export default function RegistrationForm({
           <option value="PHD">PhD</option>
           <option value="OTHER">Other</option>
         </select>
+        {errors.educationLevel && (
+          <p className="text-sm text-red-500">{errors.educationLevel.message}</p>
+        )}
 
         <textarea
           {...register('motivation')}

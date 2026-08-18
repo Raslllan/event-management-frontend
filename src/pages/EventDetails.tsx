@@ -13,7 +13,8 @@ import toast from 'react-hot-toast';
 
 const registrationSchema = z.object({
   linkedinProfile: z.string().url('Invalid LinkedIn URL').optional().or(z.literal('')),
-  educationLevel: z.enum(['HIGH_SCHOOL', 'BACHELORS', 'MASTERS', 'PHD', 'OTHER']).optional(),
+  
+  educationLevel: z.enum(['HIGH_SCHOOL', 'BACHELORS', 'MASTERS', 'PHD', 'OTHER']).optional().or(z.literal('')),
   motivation: z.string().optional(),
 });
 
@@ -62,9 +63,28 @@ export default function EventDetails() {
 
   const onSubmit = async (data: RegistrationFormData) => {
     if (!id || !event) return;
+
+    
+    const eventIsPast = new Date(event.event_date) < new Date();
+    const eventIsFull = (event.registrationCount || 0) >= event.max_attendees;
+    if (eventIsPast || eventIsFull) {
+      toast.error('Registration is closed for this event.');
+      return;
+    }
+
     setSubmitting(true);
     try {
-      await api.registrations.register(Number(id), data);
+     
+      const payload: {
+        linkedinProfile?: string;
+        educationLevel?: 'HIGH_SCHOOL' | 'BACHELORS' | 'MASTERS' | 'PHD' | 'OTHER';
+        motivation?: string;
+      } = {};
+      if (data.linkedinProfile) payload.linkedinProfile = data.linkedinProfile;
+      if (data.educationLevel) payload.educationLevel = data.educationLevel;
+      if (data.motivation) payload.motivation = data.motivation;
+
+      await api.registrations.register(Number(id), payload);
       setSuccess(true);
       reset();
       setEvent((prev) =>
@@ -123,6 +143,12 @@ export default function EventDetails() {
                 submitting={submitting}
                 success={success}
                 user={user}
+                disabled={isPast || isFull}
+                disabledReason={
+                  isPast
+                    ? 'This event has already passed — registration is closed.'
+                    : 'This event is fully booked — registration is closed.'
+                }
               />
             </div>
           </div>
